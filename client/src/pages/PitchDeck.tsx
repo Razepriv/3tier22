@@ -1,13 +1,10 @@
-import { motion } from 'framer-motion';
-import GradientSection from '@/components/GradientSection';
-import KPICard from '@/components/KPICard';
-import FlipCard from '@/components/FlipCard';
-import TimelineItem from '@/components/TimelineItem';
-import ProgressBar from '@/components/ProgressBar';
-import AnimatedCounter from '@/components/AnimatedCounter';
-import ScrollProgress from '@/components/ScrollProgress';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import AnimatedCounter from '@/components/AnimatedCounter';
+import ProgressBar from '@/components/ProgressBar';
+import ScrollProgress from '@/components/ScrollProgress';
 import {
   Zap,
   Target,
@@ -17,49 +14,35 @@ import {
   Award,
   BarChart3,
   ShoppingCart,
-  Wrench,
   Building2,
   Rocket,
   MapPin,
   CheckCircle2,
   Mail,
   Phone,
+  Wrench,
 } from 'lucide-react';
 
+interface SectionConfig {
+  id: string;
+  component: React.ReactNode;
+  gradient: string;
+}
+
 export default function PitchDeck() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: 'easeOut' },
-    },
-  };
-
-  return (
-    <div className="relative bg-background">
-      <ScrollProgress />
-
-      {/* Section 1: Title & Vision */}
-      <GradientSection id="hero" gradient="from-primary/20 via-secondary/20 to-primary/20">
-        <motion.div
-          className="text-center py-20"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          <motion.div variants={itemVariants} className="flex justify-center gap-6 mb-8">
+  const sections: SectionConfig[] = [
+    {
+      id: 'hero',
+      gradient: 'from-primary/20 via-secondary/20 to-primary/20',
+      component: (
+        <div className="text-center py-20">
+          <motion.div className="flex justify-center gap-6 mb-8">
             <div className="p-4 rounded-md bg-primary/10">
               <Zap className="w-12 h-12 text-primary" />
             </div>
@@ -71,36 +54,26 @@ export default function PitchDeck() {
             </div>
           </motion.div>
           
-          <motion.h1
-            variants={itemVariants}
-            className="text-6xl md:text-7xl font-bold font-heading mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
-          >
+          <h1 className="text-6xl md:text-7xl font-bold font-heading mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
             3Tier Fitness India
-          </motion.h1>
+          </h1>
           
-          <motion.p
-            variants={itemVariants}
-            className="text-2xl md:text-3xl font-semibold text-muted-foreground mb-4"
-          >
+          <p className="text-2xl md:text-3xl font-semibold text-muted-foreground mb-4">
             Powering the Future of Fitness in India
-          </motion.p>
+          </p>
           
-          <motion.div variants={itemVariants} className="text-lg text-muted-foreground mb-8">
+          <div className="text-lg text-muted-foreground mb-8">
             <p className="mb-2">Presented by: <span className="font-semibold text-foreground">Balaji Ramachandan</span>, Director</p>
             <p className="text-sm">Investment Proposal | 2025 Expansion Strategy</p>
-          </motion.div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 2: Market Opportunity */}
-      <GradientSection id="market" gradient="from-blue-600/10 to-indigo-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="py-20"
-        >
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'market',
+      gradient: 'from-blue-600/10 to-indigo-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-12 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             India's Fitness Revolution
           </h2>
@@ -135,17 +108,14 @@ export default function PitchDeck() {
               </div>
             </Card>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 3: Foundation & Legacy */}
-      <GradientSection id="foundation" gradient="from-gray-600/10 via-blue-600/10 to-indigo-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20 text-center"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'foundation',
+      gradient: 'from-gray-600/10 via-blue-600/10 to-indigo-600/10',
+      component: (
+        <div className="py-20 text-center">
           <h2 className="text-5xl font-bold font-heading mb-12">Our Foundation & Legacy</h2>
           
           <div className="max-w-4xl mx-auto mb-12">
@@ -158,35 +128,42 @@ export default function PitchDeck() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <TimelineItem
-              icon={Building2}
-              title="PRECOR Experience"
-              description="Years of expertise with USA's leading fitness brand"
-            />
-            <TimelineItem
-              icon={Rocket}
-              title="2016 Founding"
-              description="Launched operations with a vision for excellence"
-              delay={0.1}
-            />
-            <TimelineItem
-              icon={Globe}
-              title="Pvt Ltd Expansion"
-              description="Scaled to become a trusted market leader"
-              delay={0.2}
-            />
+            <div className="flex gap-4 items-start">
+              <div className="flex-shrink-0 w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <Building2 className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 text-left">
+                <h3 className="text-lg font-semibold font-heading mb-1">PRECOR Experience</h3>
+                <p className="text-sm text-muted-foreground">Years of expertise with USA's leading fitness brand</p>
+              </div>
+            </div>
+            <div className="flex gap-4 items-start">
+              <div className="flex-shrink-0 w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <Rocket className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 text-left">
+                <h3 className="text-lg font-semibold font-heading mb-1">2016 Founding</h3>
+                <p className="text-sm text-muted-foreground">Launched operations with a vision for excellence</p>
+              </div>
+            </div>
+            <div className="flex gap-4 items-start">
+              <div className="flex-shrink-0 w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <Globe className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 text-left">
+                <h3 className="text-lg font-semibold font-heading mb-1">Pvt Ltd Expansion</h3>
+                <p className="text-sm text-muted-foreground">Scaled to become a trusted market leader</p>
+              </div>
+            </div>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 4: Product Ecosystem */}
-      <GradientSection id="ecosystem" gradient="from-indigo-600/10 to-blue-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'ecosystem',
+      gradient: 'from-indigo-600/10 to-blue-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-6">
             Integrated Fitness Ecosystem
           </h2>
@@ -194,23 +171,32 @@ export default function PitchDeck() {
             Showroom + Franchise + Fitness Center + Digital Marketplace
           </p>
           
-          <FlipCard
-            icon={ShoppingCart}
-            title="Commercial & Domestic Sales"
-            frontContent="Premium equipment for gyms and homes"
-            backContent="High-margin B2B sales with recurring service contracts and strong brand partnerships"
-          />
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 5: Growth Strategy */}
-      <GradientSection id="strategy" gradient="from-orange-600/10 via-red-600/10 to-orange-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+          <div className="grid md:grid-cols-4 gap-6">
+            {[
+              { icon: ShoppingCart, title: 'Commercial Sales', desc: 'Premium equipment for gyms' },
+              { icon: Users, title: 'Memberships', desc: 'Fitness center access' },
+              { icon: Wrench, title: 'After-Sales', desc: 'Service & maintenance' },
+              { icon: Globe, title: 'Digital Marketplace', desc: 'Amazon & Flipkart' },
+            ].map((item, idx) => (
+              <Card key={idx} className="p-6 hover-elevate active-elevate-2 cursor-pointer border-2">
+                <div className="flex flex-col items-center text-center gap-4">
+                  <div className="p-3 rounded-md bg-primary/10">
+                    <item.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-lg font-bold font-heading">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'strategy',
+      gradient: 'from-orange-600/10 via-red-600/10 to-orange-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-12">Multi-Channel Growth Strategy</h2>
           
           <div className="grid md:grid-cols-3 gap-8">
@@ -242,36 +228,46 @@ export default function PitchDeck() {
               <p className="text-sm text-muted-foreground">Growth potential</p>
             </Card>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 6: Performance Traction */}
-      <GradientSection id="traction" gradient="from-blue-600/10 to-indigo-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'traction',
+      gradient: 'from-blue-600/10 to-indigo-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-12">Proven Growth, Ready to Scale</h2>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <KPICard icon={TrendingUp} value="2.5X" label="Revenue Growth" />
-            <KPICard icon={Users} value="95%" label="Customer Retention" delay={0.1} />
-            <KPICard icon={Award} value="30+" label="Strategic Alliances" delay={0.2} />
-            <KPICard icon={BarChart3} value="15%" label="Market Share (Premium)" delay={0.3} />
+            {[
+              { icon: TrendingUp, value: '2.5X', label: 'Revenue Growth' },
+              { icon: Users, value: '95%', label: 'Customer Retention' },
+              { icon: Award, value: '30+', label: 'Strategic Alliances' },
+              { icon: BarChart3, value: '15%', label: 'Market Share (Premium)' },
+            ].map((kpi, idx) => (
+              <Card key={idx} className="p-6 hover-elevate active-elevate-2 cursor-pointer border-2">
+                <div className="flex flex-col items-center text-center gap-4">
+                  <div className="p-3 rounded-md bg-primary/10">
+                    <kpi.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <div className="text-4xl font-bold font-heading bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                    {kpi.value}
+                  </div>
+                  <div className="text-sm font-medium text-muted-foreground">
+                    {kpi.label}
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 7: Financials */}
-      <GradientSection id="financials" gradient="from-indigo-600/10 via-purple-600/10 to-blue-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'financials',
+      gradient: 'from-indigo-600/10 via-purple-600/10 to-blue-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-12">Financial Forecast</h2>
           
           <div className="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
@@ -322,17 +318,14 @@ export default function PitchDeck() {
               </div>
             </Card>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 8: Investment Ask */}
-      <GradientSection id="investment" gradient="from-orange-600/10 via-amber-600/10 to-orange-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'investment',
+      gradient: 'from-orange-600/10 via-amber-600/10 to-orange-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-6">Funding the Next Phase</h2>
           <p className="text-2xl text-center text-muted-foreground mb-12">Investment Range: ₹2-3 Crores</p>
           
@@ -363,89 +356,67 @@ export default function PitchDeck() {
               </Card>
             </div>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 9: Roadmap & Risks */}
-      <GradientSection id="roadmap" gradient="from-blue-600/10 via-indigo-600/10 to-blue-600/10">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'roadmap',
+      gradient: 'from-blue-600/10 via-indigo-600/10 to-blue-600/10',
+      component: (
+        <div className="py-20">
           <h2 className="text-5xl font-bold font-heading text-center mb-12">Roadmap & Risk Mitigation</h2>
           
           <div className="grid md:grid-cols-2 gap-12">
             <div>
               <h3 className="text-2xl font-bold font-heading mb-6">6-Month Roadmap</h3>
               <div className="space-y-6">
-                <TimelineItem
-                  icon={Building2}
-                  title="Q1-Q2: Setup & Launch"
-                  description="Showroom setup, inventory, team hiring, grand opening"
-                />
-                <TimelineItem
-                  icon={Rocket}
-                  title="Q3-Q4: Scale & Expand"
-                  description="Marketing campaigns, franchise partnerships, sales growth"
-                  delay={0.1}
-                />
-                <TimelineItem
-                  icon={Globe}
-                  title="Q5-Q6: Digital & Multi-City"
-                  description="E-commerce launch, expand to additional locations"
-                  delay={0.2}
-                />
+                {[
+                  { icon: Building2, title: 'Q1-Q2: Setup & Launch', desc: 'Showroom setup, inventory, team hiring, grand opening' },
+                  { icon: Rocket, title: 'Q3-Q4: Scale & Expand', desc: 'Marketing campaigns, franchise partnerships, sales growth' },
+                  { icon: Globe, title: 'Q5-Q6: Digital & Multi-City', desc: 'E-commerce launch, expand to additional locations' },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex gap-4 items-start">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                      <item.icon className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-lg font-semibold font-heading mb-1">{item.title}</h4>
+                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
             
             <div>
               <h3 className="text-2xl font-bold font-heading mb-6">Risk Mitigation</h3>
               <div className="space-y-4">
-                <Card className="p-4 hover-elevate cursor-pointer border-2">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h4 className="font-semibold mb-1">Competition</h4>
-                      <p className="text-sm text-muted-foreground">Differentiated by superior service, PRECOR expertise, and customer loyalty</p>
+                {[
+                  { title: 'Competition', desc: 'Differentiated by superior service, PRECOR expertise, and customer loyalty' },
+                  { title: 'Economic Cycles', desc: 'Diversified revenue streams: B2B, B2C, memberships, and services' },
+                  { title: 'Franchise Quality', desc: 'Rigorous training, monitoring systems, and quality control processes' },
+                ].map((risk, idx) => (
+                  <Card key={idx} className="p-4 hover-elevate cursor-pointer border-2">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                      <div>
+                        <h4 className="font-semibold mb-1">{risk.title}</h4>
+                        <p className="text-sm text-muted-foreground">{risk.desc}</p>
+                      </div>
                     </div>
-                  </div>
-                </Card>
-                
-                <Card className="p-4 hover-elevate cursor-pointer border-2">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h4 className="font-semibold mb-1">Economic Cycles</h4>
-                      <p className="text-sm text-muted-foreground">Diversified revenue streams: B2B, B2C, memberships, and services</p>
-                    </div>
-                  </div>
-                </Card>
-                
-                <Card className="p-4 hover-elevate cursor-pointer border-2">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h4 className="font-semibold mb-1">Franchise Quality</h4>
-                      <p className="text-sm text-muted-foreground">Rigorous training, monitoring systems, and quality control processes</p>
-                    </div>
-                  </div>
-                </Card>
+                  </Card>
+                ))}
               </div>
             </div>
           </div>
-        </motion.div>
-      </GradientSection>
-
-      {/* Section 10: Team & CTA */}
-      <GradientSection id="team" gradient="from-primary/20 via-secondary/20 to-accent/20">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="py-20 text-center"
-        >
+        </div>
+      ),
+    },
+    {
+      id: 'team',
+      gradient: 'from-primary/20 via-secondary/20 to-accent/20',
+      component: (
+        <div className="py-20 text-center">
           <h2 className="text-5xl font-bold font-heading mb-6">Led by Expertise, Driven by Vision</h2>
           <p className="text-xl text-muted-foreground mb-12">Balaji Ramachandan — Director</p>
           
@@ -502,17 +473,89 @@ export default function PitchDeck() {
             </div>
           </Card>
           
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, delay: 0.3 }}
-            className="text-6xl font-bold font-heading bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
-          >
+          <div className="text-6xl font-bold font-heading bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
             3Tier Fitness
-          </motion.div>
-        </motion.div>
-      </GradientSection>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div ref={containerRef} className="relative" style={{ position: 'relative' }}>
+      <ScrollProgress />
+      
+      <div className="relative" style={{ height: `${sections.length * 100}vh`, position: 'relative' }}>
+        {sections.map((section, index) => {
+          const isFirst = index === 0;
+          const isLast = index === sections.length - 1;
+          
+          const fadeInProgress = index / sections.length;
+          const fadeOutProgress = (index + 1) / sections.length;
+          
+          const opacityInputs = isFirst 
+            ? [0, fadeOutProgress - 0.1, fadeOutProgress]
+            : isLast 
+            ? [fadeInProgress - 0.1, fadeInProgress, 1]
+            : [Math.max(0, fadeInProgress - 0.1), fadeInProgress, fadeOutProgress, Math.min(1, fadeOutProgress + 0.1)];
+          
+          const opacityOutputs = isFirst
+            ? [1, 1, 0]
+            : isLast
+            ? [0, 1, 1]
+            : [0, 1, 1, 0];
+
+          const scaleInputs = opacityInputs;
+          const scaleOutputs = isFirst
+            ? [1, 1, 1.1]
+            : isLast
+            ? [0.9, 1, 1]
+            : [0.9, 1, 1, 1.1];
+
+          const yInputs = opacityInputs;
+          const yOutputs = isFirst
+            ? [0, 0, -50]
+            : isLast
+            ? [50, 0, 0]
+            : [50, 0, 0, -50];
+
+          const opacity = useTransform(scrollYProgress, opacityInputs, opacityOutputs);
+          const scale = useTransform(scrollYProgress, scaleInputs, scaleOutputs);
+          const y = useTransform(scrollYProgress, yInputs, yOutputs);
+
+          return (
+            <motion.section
+              key={section.id}
+              style={{
+                opacity,
+                scale,
+                y,
+              }}
+              className="fixed inset-0 flex items-center justify-center"
+            >
+              <div className={`absolute inset-0 bg-gradient-to-br ${section.gradient} -z-10`} />
+              <motion.div
+                className="absolute inset-0 -z-10"
+                animate={{
+                  backgroundPosition: ['0% 0%', '100% 100%'],
+                }}
+                transition={{
+                  duration: 20,
+                  repeat: Infinity,
+                  repeatType: 'reverse',
+                }}
+                style={{
+                  backgroundImage: `radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.1) 0%, transparent 50%)`,
+                  backgroundSize: '200% 200%',
+                }}
+              />
+              <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl z-10 overflow-auto max-h-screen">
+                {section.component}
+              </div>
+            </motion.section>
+          );
+        })}
+      </div>
     </div>
   );
 }
